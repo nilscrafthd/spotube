@@ -1,0 +1,40 @@
+name: Temporary player back and lyrics inset build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux audio headers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev pkg-config
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: dtolnay/rust-toolchain@1.99.1
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Run touch regression tests
+        run: ./gradlew :composeApp:jvmTest --tests 'org.spotube.spotube.modules.shell.FullScreenOverlayTouchTest'
+
+      - name: Build stable debug APK
+        run: ./gradlew :composeApp:assembleStableDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Spotube-player-back-lyrics-inset-stable-debug
+          path: composeApp/build/outputs/apk/stable/debug/*.apk
+          if-no-files-found: error
