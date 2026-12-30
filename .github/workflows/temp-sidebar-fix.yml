@@ -1,6 +1,7 @@
 name: Temporary sidebar fix build
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - temp/sidebar-click-scroll-fix-20261230
